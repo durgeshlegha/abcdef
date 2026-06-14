@@ -1,1 +1,438 @@
+% !TeX program = pdflatex
+%==============================================================================
+%  SUPPORTING DOSSIER -- "Proof of Achievements"
+%  Durgesh Kumar Legha
+%  Best Graduating Student Award (All-Rounder's Medal), 2026
+%
+%  WHAT THIS FILE IS
+%  -----------------
+%  A single, self-contained PDF for the "Proof of Achievements" field of the
+%  Google Form. Page 1 is a cover; then an INDEX of every achievement; then a
+%  PROOFS appendix (one entry per proof, P1..P51). Every item in the index is
+%  linked to its proof page, and every proof page links back to the exact item.
+%
+%  HOW TO COMPILE
+%  --------------
+%  * Overleaf : set Compiler = pdfLaTeX (Menu > Settings). Click Recompile.
+%  * Locally  : run pdflatex TWICE  (so all links/anchors resolve):
+%                   pdflatex main.tex && pdflatex main.tex
+%
+%  HOW TO ADD A PROOF (do this later, when you have the files)
+%  ----------------------------------------------------------
+%  Drop the proof into the  proofs/  folder, named after the proof tag:
+%        proofs/P1.pdf      (or .png / .jpg / .jpeg)
+%        proofs/P2.png      ...
+%  * IMAGES (png/jpg)  -> shown on one page under a captioned header band.
+%  * PDFs              -> MULTI-PAGE AWARE. The first page appears under the
+%                        header band; any further pages follow automatically,
+%                        each stamped with a "Back to Index" button. (So a
+%                        2-page letter, etc., is shown in full.)
+%  You do NOT edit anything below. Files that are not present simply keep showing
+%  a neat "proof to be attached" placeholder, so the document always compiles.
+%
+%  FONT
+%  ----
+%  Times New Roman look is provided by newtx (standard on Overleaf/TeX Live).
+%  If an environment lacks newtx, comment the two newtx lines in the FONT block
+%  and uncomment \usepackage{mathptmx}.
+%==============================================================================
+\documentclass[11pt,a4paper]{article}
 
+%--------------------------------------------------------------- FONT (Times)
+\usepackage{newtxtext,newtxmath}     % Times New Roman look
+%\usepackage{mathptmx}               % <-- fallback if newtx is unavailable
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{microtype}
+
+%--------------------------------------------------------------- LAYOUT
+\usepackage[a4paper,top=2.0cm,bottom=1.9cm,left=2.2cm,right=2.2cm,footskip=1.0cm]{geometry}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{enumitem}
+\usepackage{ragged2e}
+\usepackage{tikz}
+\usepackage{pdfpages}            % multi-page proof embedding
+\usepackage{fancyhdr}
+
+%--------------------------------------------------------------- LINKS
+\usepackage{hyperref}
+\usepackage{bookmark}
+
+%--------------------------------------------------------------- PALETTE
+\definecolor{accent}{RGB}{20,54,98}      % deep navy (headings, links)
+\definecolor{accent2}{RGB}{122,21,38}    % burgundy (small accents)
+\definecolor{band}{RGB}{236,239,244}     % light grey band
+\definecolor{rule}{RGB}{176,186,201}     % rules / placeholder border
+\definecolor{ink}{RGB}{31,33,38}         % body text
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=accent,
+  urlcolor=accent,
+  citecolor=accent,
+  pdftitle={Durgesh Kumar Legha -- Supporting Dossier},
+  pdfauthor={Durgesh Kumar Legha},
+  pdfsubject={Nomination -- Best Graduating Student Award (All-Rounder's Medal) 2026},
+  bookmarksopen=true,
+  bookmarksopenlevel=1,
+  pdfstartview={FitH},
+}
+\color{ink}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{3pt}
+
+%--------------------------------------------------------------- PERSONAL DETAILS
+% (Edit these in one place; they flow to the cover.)
+\newcommand{\FullName}{Durgesh Kumar Legha}
+\newcommand{\Degree}{B.Tech, Civil Engineering (Rail Engineering specialisation), Class of 2026}
+\newcommand{\RollNo}{2270007}
+\newcommand{\CGPA}{8.27}                 % confirmed
+\newcommand{\EmailShown}{durgesh.legha\_btech22@gsv.ac.in}
+\newcommand{\EmailLink}{mailto:durgesh.legha_btech22@gsv.ac.in}
+\newcommand{\Phone}{+91\,89499\,23323}
+\newcommand{\LinkedInShown}{linkedin.com/in/durgeshlegha}
+\newcommand{\LinkedInLink}{https://www.linkedin.com/in/durgeshlegha}
+
+%--------------------------------------------------------------- NAV COMPONENTS
+% A clickable "pill" badge that jumps to a proof page; also drops the return
+% anchor so "Back to Index" lands exactly here.
+\newcommand{\proofbadge}[1]{%
+  \tikz[baseline=(bdg.base)]{%
+    \node[draw=accent,line width=0.4pt,fill=accent!8,rounded corners=2.2pt,
+          inner xsep=3.4pt,inner ysep=1.7pt,text=accent,
+          font=\footnotesize\bfseries] (bdg) {#1};}%
+}
+\newcommand{\plink}[1]{%
+  \hypertarget{back:#1}{}\hyperlink{proof:#1}{\proofbadge{#1}}\hspace{2.5pt}%
+}
+
+% Index section heading + rule
+\newcommand{\idxsection}[2]{%
+  \par\addvspace{11pt}%
+  {\color{accent}\large\bfseries #1\hspace{8pt}#2}\par
+  \vspace{2.5pt}\noindent{\color{rule}\rule{\textwidth}{0.7pt}}\par
+  \vspace{4pt}%
+}
+% Italic sub-group label inside a section
+\newcommand{\idxsub}[1]{\par\addvspace{4pt}{\color{accent2}\bfseries\itshape #1}\par\vspace{1pt}}
+% Small italic note
+\newcommand{\idxnote}[1]{{\small\itshape\color{ink!80} #1}\par\vspace{3pt}}
+
+% Header band at the top of every (image / placeholder / first-PDF) proof page
+\newcommand{\proofheader}[2]{% #1 = Pn, #2 = title
+  \noindent\colorbox{band}{%
+    \begin{minipage}[c]{\dimexpr\textwidth-2\fboxsep\relax}%
+      \begin{minipage}[c]{0.78\linewidth}\RaggedRight
+        {\color{accent}\bfseries #1\,\textemdash\,#2}%
+      \end{minipage}\hfill
+      \begin{minipage}[c]{0.20\linewidth}\RaggedLeft
+        \hyperlink{back:#1}{\small$\hookleftarrow$\,Back to Index}%
+      \end{minipage}%
+    \end{minipage}%
+  }\par\vspace{9pt}%
+}
+
+% Corner stamp placed on the CONTINUATION pages of a multi-page PDF proof
+\newcommand{\proofstamp}[1]{% #1 = Pn
+  \begin{tikzpicture}[remember picture,overlay]
+    \node[anchor=north west,fill=band,text=accent,rounded corners=2pt,
+          font=\footnotesize\bfseries,inner sep=3pt]
+      at ([shift={(0.9cm,-0.6cm)}]current page.north west) {#1\,(cont.)};
+    \node[anchor=north east,fill=accent,rounded corners=2pt,
+          font=\footnotesize\bfseries,inner sep=3pt]
+      at ([shift={(-0.9cm,-0.6cm)}]current page.north east)
+      {\hyperlink{back:#1}{\textcolor{white}{$\hookleftarrow$\,Back to Index}}};
+  \end{tikzpicture}%
+}
+
+% Placeholder shown until a proof file is added
+\newlength{\phwidth}
+\newcommand{\placeholderbox}[2]{% #1 = Pn, #2 = path base (e.g. proofs/P1)
+  \setlength{\phwidth}{\linewidth}\addtolength{\phwidth}{-2pt}%
+  \begin{tikzpicture}
+    \node[draw=rule,line width=1pt,dashed,rounded corners=5pt,
+          minimum width=\phwidth,minimum height=0.66\textheight,
+          inner sep=0pt,align=center] (ph) {%
+      \begin{minipage}{0.82\linewidth}\centering
+        {\color{accent}\Large\bfseries Proof to be attached}\\[14pt]
+        {\color{ink}\normalsize Save your proof as \texttt{#2.pdf}\\[3pt]
+         (\,or \texttt{.png} / \texttt{.jpg}\,) and recompile.}\\[16pt]
+        {\color{rule}\small This page will then display your document automatically.}\\[10pt]
+        {\color{accent2}\bfseries #1}
+      \end{minipage}};
+  \end{tikzpicture}%
+}
+
+\newcommand{\proofmaxheight}{0.82\textheight}
+
+% Main visible content of a proof page: first page of a PDF, or an image, or
+% the placeholder (tried in order pdf, png, jpg, jpeg).
+\newcommand{\proofbody}[1]{% #1 = Pn
+  \IfFileExists{proofs/#1.pdf}{\includegraphics[page=1,width=\linewidth,height=\proofmaxheight,keepaspectratio]{proofs/#1.pdf}}{%
+  \IfFileExists{proofs/#1.png}{\includegraphics[width=\linewidth,height=\proofmaxheight,keepaspectratio]{proofs/#1.png}}{%
+  \IfFileExists{proofs/#1.jpg}{\includegraphics[width=\linewidth,height=\proofmaxheight,keepaspectratio]{proofs/#1.jpg}}{%
+  \IfFileExists{proofs/#1.jpeg}{\includegraphics[width=\linewidth,height=\proofmaxheight,keepaspectratio]{proofs/#1.jpeg}}{%
+  \placeholderbox{#1}{proofs/#1}}}}}%
+}
+
+% If the proof is a multi-page PDF, append pages 2..n (each with a corner stamp)
+\newcommand{\proofextrapages}[1]{% #1 = Pn
+  \IfFileExists{proofs/#1.pdf}{%
+    \begingroup
+      \pdfximage{proofs/#1.pdf}%
+      \edef\ppcount{\the\pdflastximagepages}%
+      \ifnum\ppcount>1\relax
+        \includepdf[pages=2-\ppcount,fitpaper=true,
+          pagecommand={\thispagestyle{empty}\proofstamp{#1}}]{proofs/#1.pdf}%
+      \fi
+    \endgroup
+  }{}%
+}
+
+% One proof entry: anchor + header + body (+ any extra PDF pages)
+\newcommand{\proofpage}[2]{% #1 = Pn, #2 = title
+  \clearpage
+  \thispagestyle{empty}%
+  \phantomsection\hypertarget{proof:#1}{}%
+  \bookmark[dest=proof:#1,level=1]{#1}%
+  \proofheader{#1}{#2}%
+  \begingroup\centering\proofbody{#1}\par\endgroup
+  \proofextrapages{#1}%
+}
+
+%--------------------------------------------------------------- PAGE STYLE (index)
+\fancypagestyle{idx}{%
+  \fancyhf{}%
+  \renewcommand{\headrulewidth}{0pt}%
+  \renewcommand{\footrulewidth}{0.4pt}%
+  \fancyfoot[C]{\small\color{accent}\FullName\ \textperiodcentered\ Supporting Dossier \textperiodcentered\ \thepage}%
+}
+
+% List defaults for the index
+\setlist[enumerate,1]{label=\bfseries\arabic*.,leftmargin=2.2em,labelsep=0.5em,
+  labelwidth=1.7em,align=left,itemsep=4pt,topsep=3pt,parsep=0pt}
+
+%==============================================================================
+\begin{document}
+
+%================================ COVER (page 1) ===============================
+\thispagestyle{empty}
+\pdfbookmark[0]{Cover}{bm:cover}
+\begin{center}
+  \vspace*{0.7cm}
+  {\color{rule}\rule{\textwidth}{1.3pt}}\\[2.5pt]
+  {\color{rule}\rule{\textwidth}{0.4pt}}\\[20pt]
+  {\color{accent}\fontsize{30}{34}\selectfont\bfseries \FullName}\\[11pt]
+  {\large \Degree}\\[6pt]
+  {Roll No.\ \RollNo\ \quad\textperiodcentered\quad CGPA \CGPA/10}\\[7pt]
+  {\small \href{\EmailLink}{\EmailShown}\ \ \textperiodcentered\ \ \Phone\ \ \textperiodcentered\ \ \href{\LinkedInLink}{\LinkedInShown}}\\[18pt]
+  {\color{rule}\rule{\textwidth}{0.4pt}}\\[26pt]
+  {\color{accent2}\large\scshape Supporting Dossier}\\[10pt]
+  {\fontsize{16}{20}\selectfont\bfseries Nomination for the Best Graduating Student Award\\[3pt] All-Rounder's Medal, 2026}\\[24pt]
+\end{center}
+
+{\setlength{\fboxsep}{12pt}%
+\noindent\colorbox{band}{\parbox{\dimexpr\textwidth-2\fboxsep\relax}{%
+  \small\itshape\justifying
+  Every achievement in this dossier is linked to its documentary proof within
+  this same file. Click any \mbox{\proofbadge{P\#}} badge in the Index to open
+  the matching proof page; on each proof page use \mbox{``$\hookleftarrow$~Back
+  to Index''} (top right) to return to the exact item. The proofs follow the
+  Index as a numbered appendix (P1, P2, \dots, P51).%
+}}}
+
+\vfill
+\begin{center}{\small\color{ink!70} Self-contained PDF \ \textperiodcentered\ \ Compiled \today}\end{center}
+
+%================================ INDEX =======================================
+\clearpage
+\pagestyle{idx}
+\pdfbookmark[0]{Index of Achievements}{bm:index}
+
+\begin{center}
+  {\color{accent}\LARGE\bfseries Index of Achievements}\\[4pt]
+  {\small\color{ink!75} Click a \mbox{\proofbadge{P\#}} badge to view its proof; use ``Back to Index'' on the proof page to return.}
+\end{center}
+\vspace{3pt}
+\noindent{\color{rule}\rule{\textwidth}{0.8pt}}
+
+%------ 1. ACADEMIC & RESEARCH
+\pdfbookmark[1]{1 Academic and Research}{bm:sec1}
+\idxsection{1.}{Academic \& Research}
+\idxsub{Research Publications (First Author)}
+\begin{enumerate}[series=ach]
+  \item Legha D.\,K.\ \& Gundavaram D.\ (2026). \textit{Assessment of Railway Ballast Morphological Degradation Using 3D Image Processing under Large-Scale Impact Loading with Under-Ballast Mats.} \textbf{Construction and Building Materials} (Q1; IF 8; CiteScore 14.2). Under review. \plink{P1}
+  \item Legha D.\ \& Gundavaram D.\ (2026). \textit{Composite Railway Sleepers: A Review of Mechanical Performance, Durability and Adoption Challenges.} \textbf{Journal of Composite Materials} (IF 2.4; CiteScore 5.1). Under review. \plink{P2}
+  \item Legha D., Gundavaram D.\ \& Mishra G.\ (2026). \textit{Global Practices of Railway Drainage Systems with Emphasis on India and Emerging Innovation.} Proc.\ \textbf{Indian Geotechnical Conference (IGC 2025)}, Lecture Notes in Civil Engineering, Springer (Scopus). Accepted, in press. \plink{P3}
+  \item Legha D.\,K., Patel S.\ \& Gundavaram D.\ (2026). \textit{Optimization of Bitumen Content in Bitumen-Stabilized Ballast Using Flowability Characteristics.} \textbf{MedGU 2025}, Athens, Springer (Scopus). Accepted, in press. \plink{P4}
+  \item Legha D., Gundavaram D.\ \& Patel S.\ (Oct 2025). \textit{Bituminous Stabilization of Railway Ballast: Towards a Durable, Low-Maintenance and Resilient Track Bed} (poster). \textbf{International Railway Conference, CII, New Delhi}. \plink{P5}
+\end{enumerate}
+\idxsub{Patent}
+\begin{enumerate}[resume=ach]
+  \item Gundavaram D.\ \& Legha D.\ (2026). \textit{Process and Method of Assessment of Railroad Ballast Degradation under Modified Drop-Weight Impact Loading Conditions.} \textbf{Indian Process Patent} (Expedited Examination; application filed). The only student-filed patent in the graduating batch, developed from the undergraduate thesis. \plink{P6}
+\end{enumerate}
+\idxsub{GATE \& Admissions}
+\begin{enumerate}[resume=ach]
+  \item All India Rank \textbf{180 in GATE 2026} (and AIR 260 in GATE 2025), leading to M.Tech admission offers from top IITs. \plink{P7}\plink{P8}\plink{P9}
+\end{enumerate}
+\idxsub{Certification}
+\begin{enumerate}[resume=ach]
+  \item Professional Certification in Project Management --- summer school, \textbf{Politecnico di Milano}, Milan, Italy (June 2025). \plink{P10}
+\end{enumerate}
+
+%------ 2. AWARDS & RECOGNITION
+\pdfbookmark[1]{2 Awards and Recognition}{bm:sec2}
+\idxsection{2.}{Awards \& Recognition}
+\begin{enumerate}[resume=ach]
+  \item \textbf{Vice Chancellor's Letter of Recommendation} --- commending leadership of the student body, first-author research, national and international representation of GSV, and personal character. (Only student in the graduating batch to receive it.) \plink{P11}
+  \item \textbf{Letter of Appreciation --- Chief General Manager, DFCCIL} --- for outstanding internship performance, conveyed by letter to the internship faculty in-charge at GSV. \plink{P12}
+  \item \textbf{Skill India 2025 --- Bricklaying.} Represented Rajasthan and ranked first among all participants; felicitated by YPSVEF / JK Cement, Kanpur. \plink{P13}
+  \item \textbf{ICI--RDC Season 2 --- Cube-Testing Competition.} Second place in the Central \& Western Zone; felicitated at the annual technical meet, Indore. \plink{P14}
+  \item \textbf{Rajasthan Police Hitkari Nidhi Merit Scholarship} (2022--2026) --- awarded on merit among wards of police personnel. \plink{P15}
+\end{enumerate}
+
+%------ 3. LEADERSHIP & POSITIONS OF RESPONSIBILITY
+\pdfbookmark[1]{3 Leadership and Positions of Responsibility}{bm:sec3}
+\idxsection{3.}{Leadership \& Positions of Responsibility}
+\begin{enumerate}[resume=ach]
+  \item \textbf{Vice President, Student Body} (2025--26) --- representing around 1,000 students as the principal interface between the student community and the administration. \plink{P16}
+  \item \textbf{Class Representative --- three consecutive terms} (two unopposed) --- the longest-serving CR in the university's history; organiser of 10+ industrial and study visits. \plink{P17}
+  \item \textbf{Placement Coordinator} --- worked with the Career Development Cell to help facilitate 100\% placement across all branches; initiated the institutional \textbf{MoU with Paras Railtech Pvt.\ Ltd.} \plink{P18}\plink{P19}
+  \item \textbf{Internship Coordinator} (twice --- FY 2023--24 and 2024--25). \plink{P20}
+  \item \textbf{Member, Anti-Ragging Committee and Squad} (2025--26). \plink{P21}
+  \item \textbf{Finance Coordinator, TechnoCrates Club.} \plink{P22}
+  \item \textbf{Student Coordinator --- GSV's first Executive Training Programme} (Patil Rail Infrastructure). \plink{P23}
+\end{enumerate}
+
+%------ 4. REPRESENTATION OF GSV
+\pdfbookmark[1]{4 Representation of GSV}{bm:sec4}
+\idxsection{4.}{Representation of GSV {\normalsize\mdseries(national \& international forums)}}
+\idxnote{Repeatedly nominated by the university to represent GSV before senior policymakers, industry leaders and international delegates.}
+\begin{enumerate}[resume=ach]
+  \item \textbf{World Telecommunication Standardization Assembly (WTSA) 2024}, New Delhi. \plink{P24}
+  \item \textbf{India Mobile Congress 2024}, New Delhi. \plink{P25}
+  \item \textbf{International Railway Conference, CII 2025}, New Delhi. \plink{P26}
+  \item \textbf{International Railway Equipment Exhibition (IREE) 2025.} \plink{P27}
+  \item \textbf{Mediterranean Geosciences Union (MedGU) 2025}, Athens, Greece. \plink{P28}
+  \item \textbf{Indian Geotechnical Conference (IGC) 2025}, NIT Jalandhar. \plink{P29}
+  \item \textbf{IC-IMPACTS Canada--India Workshop} (Masonry Arch Bridges across Indian Railways). \plink{P30}
+  \item \textbf{DMRC--GSV Delegation 2024.} \plink{P31}
+\end{enumerate}
+
+%------ 5. CONTRIBUTIONS TO THE UNIVERSITY
+\pdfbookmark[1]{5 Contributions to the University}{bm:sec5}
+\idxsection{5.}{Contributions to the University}
+\begin{enumerate}[resume=ach]
+  \item \textbf{Design and branding for 30+ university events and flagship programmes} (last three years) --- admission, placement and internship brochures; banners, standees, invitations, certificates; faculty ID cards; graphics for the new GSV website; and collateral for Convocations (2023, 2024), Engineers' Day (2023--25), AGNEE and EPITOME, National Rail Transport Day, farewells, and national exhibitions (India Mobile Congress, IREE, Vibrant Gujarat). \plink{P32}
+  \item \textbf{Promotional videos} for university festivals and events (EPITOME~'25, AGNEE~'24, QR Quest, Club Orientation 2025). \plink{P33}
+  \item \textbf{Sansad TV documentary on GSV} --- coordinated students, locations and equipment for the shoot. \plink{P34}
+  \item \textbf{LinkedIn outreach} --- personal posts featuring GSV's events and milestones, reaching 100k+ impressions and 5k+ engagements, organically extending the university's visibility. \plink{P35}
+  \item \textbf{Industry partnership --- Getzner Werkstoffe GmbH (Austria)} --- initiated at IREE 2025; secured complimentary USP/UBM track-material samples for GSV and a prospective consultancy. \plink{P36}
+\end{enumerate}
+
+%------ 6. CULTURAL & CO-CURRICULAR
+\pdfbookmark[1]{6 Cultural and Co-curricular}{bm:sec6}
+\idxsection{6.}{Cultural \& Co-curricular}
+\begin{enumerate}[resume=ach]
+  \item \textbf{First Place, ABLAZE --- AGNEE~'23} (themed cultural showcase); also featured at the AGNEE~'25 classical fashion show in royal Marwari groom attire. \plink{P37}\plink{P38}
+  \item \textbf{Stage performer at AGNEE flagship cultural festivals} --- Filmy Fiesta~'25 (The Ultimate Battle of Tunes) and The Poetic Palette~'24. \plink{P39}\plink{P40}
+  \item \textbf{Overall Coordinator / Event Head --- flagship festivals:} AGNEE~'25 (cultural), EPITOME~'24 and~'25 (technical), and AUJASYA~'26 (sports). \plink{P41}
+  \item \textbf{Proficient in the harmonium and manjira} --- performances featured in a regional newspaper. \plink{P42}
+  \item \textbf{EPITOME technical-event podiums:} ADHYAYAN --- 2nd; Model Presentation (truss bridge) --- 3rd (covered in regional press); AAKAAR --- 3rd; plus organising the Aalekhan AutoCAD competition. \plink{P43}
+  \item \textbf{DPIIT / National Productivity Council --- Sustainability Conclave:} First Position (research-paper category) and Organising Coordinator. \plink{P44}
+\end{enumerate}
+
+%------ 7. SPORTS
+\pdfbookmark[1]{7 Sports}{bm:sec7}
+\idxsection{7.}{Sports}
+\begin{enumerate}[resume=ach]
+  \item \textbf{Gold Medal --- Kabaddi}, Patrika-organised district-level tournament; bid as the second-most-expensive player in the tournament auction. \plink{P45}\plink{P46}
+  \item \textbf{Equestrian (horse-riding)} --- represented home district of Barmer in competition, with media coverage. \plink{P47}
+  \item \textbf{Golf} --- active player with a handicap of 16 at Baroda Gaekwad Golf Club. \plink{P48}
+  \item \textbf{Swimming} --- regular training at Vadodara Municipal Corporation Swimming Pool, Lalbaug. \plink{P49}
+\end{enumerate}
+
+%------ 8. COMMUNITY SERVICE / VOLUNTEERING
+\pdfbookmark[1]{8 Community Service and Volunteering}{bm:sec8}
+\idxsection{8.}{Community Service \& Volunteering}
+\begin{enumerate}[resume=ach]
+  \item \textbf{Apna Ghar Ashram, Bharatpur} --- four years of voluntary service (financial and personal), contributing on his birthday each year. \plink{P50}
+  \item \textbf{Child-welfare service (Bal Kalyan), Summer 2025} --- felicitated with a memento by \textbf{ActionAid and UNICEF}. \plink{P51}
+\end{enumerate}
+
+%================================ PROOFS APPENDIX =============================
+\clearpage
+\pagestyle{empty}
+\pdfbookmark[0]{Proofs Appendix}{bm:proofs}
+\begin{center}
+  \vspace*{2.2cm}
+  {\color{rule}\rule{0.5\textwidth}{0.8pt}}\\[18pt]
+  {\color{accent}\Huge\bfseries Proofs}\\[12pt]
+  {\large\color{ink!75} Documentary evidence --- one item per page}\\[8pt]
+  {\small\color{ink!70} Each page is captioned with its proof number and title;\\ use ``$\hookleftarrow$~Back to Index'' (top right) to return.}\\[18pt]
+  {\color{rule}\rule{0.5\textwidth}{0.8pt}}
+\end{center}
+\vfill
+
+% ---- Section 1 proofs ----
+\proofpage{P1}{Research Paper 1 --- 3D-Image Assessment of Railway Ballast Degradation (\textit{Construction and Building Materials})}
+\proofpage{P2}{Research Paper 2 --- Composite Railway Sleepers: A Review (\textit{Journal of Composite Materials})}
+\proofpage{P3}{Research Paper 3 --- Railway Drainage Systems (IGC 2025, Springer LNCE)}
+\proofpage{P4}{Research Paper 4 --- Bitumen-Stabilized Ballast (MedGU 2025, Springer)}
+\proofpage{P5}{Poster --- Bituminous Stabilization of Railway Ballast (CII, New Delhi)}
+\proofpage{P6}{Indian Patent Application --- Ballast Degradation Assessment Method}
+\proofpage{P7}{GATE 2026 Scorecard --- All India Rank 180}
+\proofpage{P8}{GATE 2025 Scorecard --- All India Rank 260}
+\proofpage{P9}{M.Tech Admission Offer(s) --- IIT(s)}
+\proofpage{P10}{Project Management Certificate --- Politecnico di Milano}
+% ---- Section 2 proofs ----
+\proofpage{P11}{Vice Chancellor's Letter of Recommendation}
+\proofpage{P12}{Letter of Appreciation --- Chief General Manager, DFCCIL}
+\proofpage{P13}{Skill India 2025 --- Bricklaying (First; representing Rajasthan)}
+\proofpage{P14}{ICI--RDC Season 2 --- Cube-Testing Competition (2nd, Central \& Western Zone)}
+\proofpage{P15}{Rajasthan Police Hitkari Nidhi Merit Scholarship}
+% ---- Section 3 proofs ----
+\proofpage{P16}{Vice President, Student Body --- Appointment}
+\proofpage{P17}{Class Representative --- Election / Appointment Records}
+\proofpage{P18}{Placement Coordinator --- Appointment}
+\proofpage{P19}{MoU with Paras Railtech Pvt.\ Ltd.}
+\proofpage{P20}{Internship Coordinator --- Appointment Letters}
+\proofpage{P21}{Anti-Ragging Committee \& Squad --- Notification}
+\proofpage{P22}{Finance Coordinator, TechnoCrates Club}
+\proofpage{P23}{Student Coordinator --- Executive Training Programme}
+% ---- Section 4 proofs ----
+\proofpage{P24}{WTSA 2024, New Delhi}
+\proofpage{P25}{India Mobile Congress 2024, New Delhi}
+\proofpage{P26}{International Railway Conference, CII 2025}
+\proofpage{P27}{IREE 2025 --- International Railway Equipment Exhibition}
+\proofpage{P28}{MedGU 2025 --- Athens, Greece}
+\proofpage{P29}{IGC 2025 --- NIT Jalandhar}
+\proofpage{P30}{IC-IMPACTS Canada--India Workshop}
+\proofpage{P31}{DMRC--GSV Delegation 2024}
+% ---- Section 5 proofs ----
+\proofpage{P32}{Design \& Branding --- Representative Montage}
+\proofpage{P33}{Promotional Videos --- Stills \& Links}
+\proofpage{P34}{Sansad TV Documentary on GSV}
+\proofpage{P35}{LinkedIn Outreach --- Analytics}
+\proofpage{P36}{Getzner Werkstoffe GmbH --- Correspondence}
+% ---- Section 6 proofs ----
+\proofpage{P37}{First Place, ABLAZE --- AGNEE~'23}
+\proofpage{P38}{AGNEE~'25 --- Classical Fashion Show (optional)}
+\proofpage{P39}{AGNEE~'25 --- Filmy Fiesta (The Ultimate Battle of Tunes)}
+\proofpage{P40}{AGNEE~'24 --- The Poetic Palette}
+\proofpage{P41}{Festival Coordinator --- Appreciation Certificates}
+\proofpage{P42}{Harmonium \& Manjira --- Newspaper Feature}
+\proofpage{P43}{EPITOME Technical Podiums --- Certificates}
+\proofpage{P44}{DPIIT / NPC Sustainability Conclave --- Certificates}
+% ---- Section 7 proofs ----
+\proofpage{P45}{Gold Medal --- Kabaddi}
+\proofpage{P46}{Kabaddi Auction --- Proof (optional)}
+\proofpage{P47}{Equestrian --- Certificate / Media Coverage}
+\proofpage{P48}{Golf --- Club Record / Handicap}
+\proofpage{P49}{Swimming --- (attach if available)}
+% ---- Section 8 proofs ----
+\proofpage{P50}{Apna Ghar Ashram --- Certificate of Appreciation}
+\proofpage{P51}{Bal Kalyan --- ActionAid \& UNICEF Felicitation}
+
+\end{document}
