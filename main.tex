@@ -8,7 +8,7 @@
 %  -----------------
 %  A single, self-contained PDF for the "Proof of Achievements" field of the
 %  Google Form. Page 1 is a cover; then an INDEX of every achievement; then a
-%  PROOFS appendix (one page per proof, P1..P48). Every item in the index is
+%  PROOFS appendix (one entry per proof, P1..P51). Every item in the index is
 %  linked to its proof page, and every proof page links back to the exact item.
 %
 %  HOW TO COMPILE
@@ -22,9 +22,13 @@
 %  Drop the proof into the  proofs/  folder, named after the proof tag:
 %        proofs/P1.pdf      (or .png / .jpg / .jpeg)
 %        proofs/P2.png      ...
-%  PDFs use their first page automatically. On recompile, each placeholder is
-%  replaced by your file -- you do NOT edit anything below. Files that are not
-%  present simply keep showing a neat "proof to be attached" placeholder.
+%  * IMAGES (png/jpg)  -> shown on one page under a captioned header band.
+%  * PDFs              -> MULTI-PAGE AWARE. The first page appears under the
+%                        header band; any further pages follow automatically,
+%                        each stamped with a "Back to Index" button. (So a
+%                        2-page letter, etc., is shown in full.)
+%  You do NOT edit anything below. Files that are not present simply keep showing
+%  a neat "proof to be attached" placeholder, so the document always compiles.
 %
 %  FONT
 %  ----
@@ -48,7 +52,7 @@
 \usepackage{enumitem}
 \usepackage{ragged2e}
 \usepackage{tikz}
-\usepackage{pdfpages}            % only needed if you later embed multi-page PDFs
+\usepackage{pdfpages}            % multi-page proof embedding
 \usepackage{fancyhdr}
 
 %--------------------------------------------------------------- LINKS
@@ -83,7 +87,7 @@
 \newcommand{\FullName}{Durgesh Kumar Legha}
 \newcommand{\Degree}{B.Tech, Civil Engineering (Rail Engineering specialisation), Class of 2026}
 \newcommand{\RollNo}{2270007}
-\newcommand{\CGPA}{8.27}                 % TODO: confirm 8.27 vs 8.28
+\newcommand{\CGPA}{8.27}                 % confirmed
 \newcommand{\EmailShown}{durgesh.legha\_btech22@gsv.ac.in}
 \newcommand{\EmailLink}{mailto:durgesh.legha_btech22@gsv.ac.in}
 \newcommand{\Phone}{+91\,89499\,23323}
@@ -115,7 +119,7 @@
 % Small italic note
 \newcommand{\idxnote}[1]{{\small\itshape\color{ink!80} #1}\par\vspace{3pt}}
 
-% Header band at the top of every proof page (title + Back to Index)
+% Header band at the top of every (image / placeholder / first-PDF) proof page
 \newcommand{\proofheader}[2]{% #1 = Pn, #2 = title
   \noindent\colorbox{band}{%
     \begin{minipage}[c]{\dimexpr\textwidth-2\fboxsep\relax}%
@@ -127,6 +131,19 @@
       \end{minipage}%
     \end{minipage}%
   }\par\vspace{9pt}%
+}
+
+% Corner stamp placed on the CONTINUATION pages of a multi-page PDF proof
+\newcommand{\proofstamp}[1]{% #1 = Pn
+  \begin{tikzpicture}[remember picture,overlay]
+    \node[anchor=north west,fill=band,text=accent,rounded corners=2pt,
+          font=\footnotesize\bfseries,inner sep=3pt]
+      at ([shift={(0.9cm,-0.6cm)}]current page.north west) {#1\,(cont.)};
+    \node[anchor=north east,fill=accent,rounded corners=2pt,
+          font=\footnotesize\bfseries,inner sep=3pt]
+      at ([shift={(-0.9cm,-0.6cm)}]current page.north east)
+      {\hyperlink{back:#1}{\textcolor{white}{$\hookleftarrow$\,Back to Index}}};
+  \end{tikzpicture}%
 }
 
 % Placeholder shown until a proof file is added
@@ -147,26 +164,41 @@
   \end{tikzpicture}%
 }
 
-% Insert proof image if present (tries pdf, png, jpg, jpeg), else placeholder
 \newcommand{\proofmaxheight}{0.82\textheight}
-\newcommand{\insertproof}[2]{% #1 = path base (no ext), #2 = Pn
-  \IfFileExists{#1.pdf}{\includegraphics[page=1,width=\linewidth,height=\proofmaxheight,keepaspectratio]{#1.pdf}}{%
-  \IfFileExists{#1.png}{\includegraphics[width=\linewidth,height=\proofmaxheight,keepaspectratio]{#1.png}}{%
-  \IfFileExists{#1.jpg}{\includegraphics[width=\linewidth,height=\proofmaxheight,keepaspectratio]{#1.jpg}}{%
-  \IfFileExists{#1.jpeg}{\includegraphics[width=\linewidth,height=\proofmaxheight,keepaspectratio]{#1.jpeg}}{%
-  \placeholderbox{#2}{#1}}}}}%
+
+% Main visible content of a proof page: first page of a PDF, or an image, or
+% the placeholder (tried in order pdf, png, jpg, jpeg).
+\newcommand{\proofbody}[1]{% #1 = Pn
+  \IfFileExists{proofs/#1.pdf}{\includegraphics[page=1,width=\linewidth,height=\proofmaxheight,keepaspectratio]{proofs/#1.pdf}}{%
+  \IfFileExists{proofs/#1.png}{\includegraphics[width=\linewidth,height=\proofmaxheight,keepaspectratio]{proofs/#1.png}}{%
+  \IfFileExists{proofs/#1.jpg}{\includegraphics[width=\linewidth,height=\proofmaxheight,keepaspectratio]{proofs/#1.jpg}}{%
+  \IfFileExists{proofs/#1.jpeg}{\includegraphics[width=\linewidth,height=\proofmaxheight,keepaspectratio]{proofs/#1.jpeg}}{%
+  \placeholderbox{#1}{proofs/#1}}}}}%
 }
 
-% One proof page: anchor + header + (image or placeholder)
+% If the proof is a multi-page PDF, append pages 2..n (each with a corner stamp)
+\newcommand{\proofextrapages}[1]{% #1 = Pn
+  \IfFileExists{proofs/#1.pdf}{%
+    \begingroup
+      \pdfximage{proofs/#1.pdf}%
+      \edef\ppcount{\the\pdflastximagepages}%
+      \ifnum\ppcount>1\relax
+        \includepdf[pages=2-\ppcount,fitpaper=true,
+          pagecommand={\thispagestyle{empty}\proofstamp{#1}}]{proofs/#1.pdf}%
+      \fi
+    \endgroup
+  }{}%
+}
+
+% One proof entry: anchor + header + body (+ any extra PDF pages)
 \newcommand{\proofpage}[2]{% #1 = Pn, #2 = title
   \clearpage
   \thispagestyle{empty}%
   \phantomsection\hypertarget{proof:#1}{}%
   \bookmark[dest=proof:#1,level=1]{#1}%
   \proofheader{#1}{#2}%
-  \begingroup\centering
-    \insertproof{proofs/#1}{#1}%
-  \par\endgroup
+  \begingroup\centering\proofbody{#1}\par\endgroup
+  \proofextrapages{#1}%
 }
 
 %--------------------------------------------------------------- PAGE STYLE (index)
@@ -207,7 +239,7 @@
   this same file. Click any \mbox{\proofbadge{P\#}} badge in the Index to open
   the matching proof page; on each proof page use \mbox{``$\hookleftarrow$~Back
   to Index''} (top right) to return to the exact item. The proofs follow the
-  Index as a numbered appendix (P1, P2, \dots, P48).%
+  Index as a numbered appendix (P1, P2, \dots, P51).%
 }}}
 
 \vfill
@@ -256,20 +288,21 @@
   \item \textbf{Vice Chancellor's Letter of Recommendation} --- commending leadership of the student body, first-author research, national and international representation of GSV, and personal character. (Only student in the graduating batch to receive it.) \plink{P11}
   \item \textbf{Letter of Appreciation --- Chief General Manager, DFCCIL} --- for outstanding internship performance, conveyed by letter to the internship faculty in-charge at GSV. \plink{P12}
   \item \textbf{Skill India 2025 --- Bricklaying.} Represented Rajasthan and ranked first among all participants; felicitated by YPSVEF / JK Cement, Kanpur. \plink{P13}
-  \item \textbf{Rajasthan Police Hitkari Nidhi Merit Scholarship} (2022--2026) --- awarded on merit among wards of police personnel. \plink{P14}
+  \item \textbf{ICI--RDC Season 2 --- Cube-Testing Competition.} Second place in the Central \& Western Zone; felicitated at the annual technical meet, Indore. \plink{P14}
+  \item \textbf{Rajasthan Police Hitkari Nidhi Merit Scholarship} (2022--2026) --- awarded on merit among wards of police personnel. \plink{P15}
 \end{enumerate}
 
 %------ 3. LEADERSHIP & POSITIONS OF RESPONSIBILITY
 \pdfbookmark[1]{3 Leadership and Positions of Responsibility}{bm:sec3}
 \idxsection{3.}{Leadership \& Positions of Responsibility}
 \begin{enumerate}[resume=ach]
-  \item \textbf{Vice President, Student Body} (2025--26) --- representing around 1,000 students as the principal interface between the student community and the administration. \plink{P15}
-  \item \textbf{Class Representative --- three consecutive terms} (two unopposed) --- the longest-serving CR in the university's history; organiser of 10+ industrial and study visits. \plink{P16}
-  \item \textbf{Placement Coordinator} --- worked with the Career Development Cell to help facilitate 100\% placement across all branches; initiated the institutional \textbf{MoU with Paras Railtech Pvt.\ Ltd.} \plink{P17}\plink{P18}
-  \item \textbf{Internship Coordinator} (twice --- FY 2023--24 and 2024--25). \plink{P19}
-  \item \textbf{Member, Anti-Ragging Committee and Squad} (2025--26). \plink{P20}
-  \item \textbf{Finance Coordinator, TechnoCrates Club.} \plink{P21}
-  \item \textbf{Student Coordinator --- GSV's first Executive Training Programme} (Patil Rail Infrastructure). \plink{P22}
+  \item \textbf{Vice President, Student Body} (2025--26) --- representing around 1,000 students as the principal interface between the student community and the administration. \plink{P16}
+  \item \textbf{Class Representative --- three consecutive terms} (two unopposed) --- the longest-serving CR in the university's history; organiser of 10+ industrial and study visits. \plink{P17}
+  \item \textbf{Placement Coordinator} --- worked with the Career Development Cell to help facilitate 100\% placement across all branches; initiated the institutional \textbf{MoU with Paras Railtech Pvt.\ Ltd.} \plink{P18}\plink{P19}
+  \item \textbf{Internship Coordinator} (twice --- FY 2023--24 and 2024--25). \plink{P20}
+  \item \textbf{Member, Anti-Ragging Committee and Squad} (2025--26). \plink{P21}
+  \item \textbf{Finance Coordinator, TechnoCrates Club.} \plink{P22}
+  \item \textbf{Student Coordinator --- GSV's first Executive Training Programme} (Patil Rail Infrastructure). \plink{P23}
 \end{enumerate}
 
 %------ 4. REPRESENTATION OF GSV
@@ -277,54 +310,55 @@
 \idxsection{4.}{Representation of GSV {\normalsize\mdseries(national \& international forums)}}
 \idxnote{Repeatedly nominated by the university to represent GSV before senior policymakers, industry leaders and international delegates.}
 \begin{enumerate}[resume=ach]
-  \item \textbf{World Telecommunication Standardization Assembly (WTSA) 2024}, New Delhi. \plink{P23}
-  \item \textbf{India Mobile Congress 2024}, New Delhi. \plink{P24}
-  \item \textbf{International Railway Conference, CII 2025}, New Delhi. \plink{P25}
-  \item \textbf{International Railway Equipment Exhibition (IREE) 2025.} \plink{P26}
-  \item \textbf{Mediterranean Geosciences Union (MedGU) 2025}, Athens, Greece. \plink{P27}
-  \item \textbf{Indian Geotechnical Conference (IGC) 2025}, NIT Jalandhar. \plink{P28}
-  \item \textbf{IC-IMPACTS Canada--India Workshop} (Masonry Arch Bridges across Indian Railways). \plink{P29}
-  \item \textbf{DMRC--GSV Delegation 2024.} \plink{P30}
+  \item \textbf{World Telecommunication Standardization Assembly (WTSA) 2024}, New Delhi. \plink{P24}
+  \item \textbf{India Mobile Congress 2024}, New Delhi. \plink{P25}
+  \item \textbf{International Railway Conference, CII 2025}, New Delhi. \plink{P26}
+  \item \textbf{International Railway Equipment Exhibition (IREE) 2025.} \plink{P27}
+  \item \textbf{Mediterranean Geosciences Union (MedGU) 2025}, Athens, Greece. \plink{P28}
+  \item \textbf{Indian Geotechnical Conference (IGC) 2025}, NIT Jalandhar. \plink{P29}
+  \item \textbf{IC-IMPACTS Canada--India Workshop} (Masonry Arch Bridges across Indian Railways). \plink{P30}
+  \item \textbf{DMRC--GSV Delegation 2024.} \plink{P31}
 \end{enumerate}
 
 %------ 5. CONTRIBUTIONS TO THE UNIVERSITY
 \pdfbookmark[1]{5 Contributions to the University}{bm:sec5}
 \idxsection{5.}{Contributions to the University}
 \begin{enumerate}[resume=ach]
-  \item \textbf{Design and branding for 30+ university events and flagship programmes} (last three years) --- admission, placement and internship brochures; banners, standees, invitations, certificates; faculty ID cards; graphics for the new GSV website; and collateral for Convocations (2023, 2024), Engineers' Day (2023--25), AGNEE and EPITOME, National Rail Transport Day, farewells, and national exhibitions (India Mobile Congress, IREE, Vibrant Gujarat). \plink{P31}
-  \item \textbf{Promotional videos} for university festivals and events (EPITOME~'25, AGNEE~'24, QR Quest, Club Orientation 2025). \plink{P32}
-  \item \textbf{Sansad TV documentary on GSV} --- coordinated students, locations and equipment for the shoot. \plink{P33}
-  \item \textbf{LinkedIn outreach} --- personal posts featuring GSV's events and milestones, reaching 100k+ impressions and 5k+ engagements, organically extending the university's visibility. \plink{P34}
-  \item \textbf{Industry partnership --- Getzner Werkstoffe GmbH (Austria)} --- initiated at IREE 2025; secured complimentary USP/UBM track-material samples for GSV and a prospective consultancy. \plink{P35}
+  \item \textbf{Design and branding for 30+ university events and flagship programmes} (last three years) --- admission, placement and internship brochures; banners, standees, invitations, certificates; faculty ID cards; graphics for the new GSV website; and collateral for Convocations (2023, 2024), Engineers' Day (2023--25), AGNEE and EPITOME, National Rail Transport Day, farewells, and national exhibitions (India Mobile Congress, IREE, Vibrant Gujarat). \plink{P32}
+  \item \textbf{Promotional videos} for university festivals and events (EPITOME~'25, AGNEE~'24, QR Quest, Club Orientation 2025). \plink{P33}
+  \item \textbf{Sansad TV documentary on GSV} --- coordinated students, locations and equipment for the shoot. \plink{P34}
+  \item \textbf{LinkedIn outreach} --- personal posts featuring GSV's events and milestones, reaching 100k+ impressions and 5k+ engagements, organically extending the university's visibility. \plink{P35}
+  \item \textbf{Industry partnership --- Getzner Werkstoffe GmbH (Austria)} --- initiated at IREE 2025; secured complimentary USP/UBM track-material samples for GSV and a prospective consultancy. \plink{P36}
 \end{enumerate}
 
 %------ 6. CULTURAL & CO-CURRICULAR
 \pdfbookmark[1]{6 Cultural and Co-curricular}{bm:sec6}
 \idxsection{6.}{Cultural \& Co-curricular}
 \begin{enumerate}[resume=ach]
-  \item \textbf{First Place, ABLAZE --- AGNEE~'23} (themed cultural showcase); also featured at the AGNEE~'25 classical fashion show in royal Marwari groom attire. \plink{P36}\plink{P37}
-  \item \textbf{Overall Coordinator / Event Head --- flagship festivals:} AGNEE~'25 (cultural), EPITOME~'24 and~'25 (technical), and AUJASYA~'26 (sports). \plink{P38}
-  \item \textbf{Proficient in the harmonium and manjira} --- performances featured in a regional newspaper. \plink{P39}
-  \item \textbf{EPITOME technical-event podiums:} ADHYAYAN --- 2nd; Model Presentation (truss bridge) --- 3rd (covered in regional press); AAKAAR --- 3rd; plus organising the Aalekhan AutoCAD competition. \plink{P40}
-  \item \textbf{DPIIT / National Productivity Council --- Sustainability Conclave:} First Position (research-paper category) and Organising Coordinator. \plink{P41}
+  \item \textbf{First Place, ABLAZE --- AGNEE~'23} (themed cultural showcase); also featured at the AGNEE~'25 classical fashion show in royal Marwari groom attire. \plink{P37}\plink{P38}
+  \item \textbf{Stage performer at AGNEE flagship cultural festivals} --- Filmy Fiesta~'25 (The Ultimate Battle of Tunes) and The Poetic Palette~'24. \plink{P39}\plink{P40}
+  \item \textbf{Overall Coordinator / Event Head --- flagship festivals:} AGNEE~'25 (cultural), EPITOME~'24 and~'25 (technical), and AUJASYA~'26 (sports). \plink{P41}
+  \item \textbf{Proficient in the harmonium and manjira} --- performances featured in a regional newspaper. \plink{P42}
+  \item \textbf{EPITOME technical-event podiums:} ADHYAYAN --- 2nd; Model Presentation (truss bridge) --- 3rd (covered in regional press); AAKAAR --- 3rd; plus organising the Aalekhan AutoCAD competition. \plink{P43}
+  \item \textbf{DPIIT / National Productivity Council --- Sustainability Conclave:} First Position (research-paper category) and Organising Coordinator. \plink{P44}
 \end{enumerate}
 
 %------ 7. SPORTS
 \pdfbookmark[1]{7 Sports}{bm:sec7}
 \idxsection{7.}{Sports}
 \begin{enumerate}[resume=ach]
-  \item \textbf{Gold Medal --- Kabaddi}, Patrika-organised district-level tournament; bid as the second-most-expensive player in the tournament auction. \plink{P42}\plink{P43}
-  \item \textbf{Equestrian (horse-riding)} --- represented home district of Barmer in competition, with media coverage. \plink{P44}
-  \item \textbf{Golf} --- active player with a handicap of 16 at Baroda Gaekwad Golf Club. \plink{P45}
-  \item \textbf{Swimming} --- regular training at Vadodara Municipal Corporation Swimming Pool, Lalbaug. \plink{P46}
+  \item \textbf{Gold Medal --- Kabaddi}, Patrika-organised district-level tournament; bid as the second-most-expensive player in the tournament auction. \plink{P45}\plink{P46}
+  \item \textbf{Equestrian (horse-riding)} --- represented home district of Barmer in competition, with media coverage. \plink{P47}
+  \item \textbf{Golf} --- active player with a handicap of 16 at Baroda Gaekwad Golf Club. \plink{P48}
+  \item \textbf{Swimming} --- regular training at Vadodara Municipal Corporation Swimming Pool, Lalbaug. \plink{P49}
 \end{enumerate}
 
 %------ 8. COMMUNITY SERVICE / VOLUNTEERING
 \pdfbookmark[1]{8 Community Service and Volunteering}{bm:sec8}
 \idxsection{8.}{Community Service \& Volunteering}
 \begin{enumerate}[resume=ach]
-  \item \textbf{Apna Ghar Ashram, Bharatpur} --- four years of voluntary service (financial and personal), contributing on his birthday each year. \plink{P47}
-  \item \textbf{Child-welfare service (Bal Kalyan), Summer 2025} --- felicitated with a memento by \textbf{ActionAid and UNICEF}. \plink{P48}
+  \item \textbf{Apna Ghar Ashram, Bharatpur} --- four years of voluntary service (financial and personal), contributing on his birthday each year. \plink{P50}
+  \item \textbf{Child-welfare service (Bal Kalyan), Summer 2025} --- felicitated with a memento by \textbf{ActionAid and UNICEF}. \plink{P51}
 \end{enumerate}
 
 %================================ PROOFS APPENDIX =============================
@@ -356,46 +390,49 @@
 \proofpage{P11}{Vice Chancellor's Letter of Recommendation}
 \proofpage{P12}{Letter of Appreciation --- Chief General Manager, DFCCIL}
 \proofpage{P13}{Skill India 2025 --- Bricklaying (First; representing Rajasthan)}
-\proofpage{P14}{Rajasthan Police Hitkari Nidhi Merit Scholarship}
+\proofpage{P14}{ICI--RDC Season 2 --- Cube-Testing Competition (2nd, Central \& Western Zone)}
+\proofpage{P15}{Rajasthan Police Hitkari Nidhi Merit Scholarship}
 % ---- Section 3 proofs ----
-\proofpage{P15}{Vice President, Student Body --- Appointment}
-\proofpage{P16}{Class Representative --- Election / Appointment Records}
-\proofpage{P17}{Placement Coordinator --- Appointment}
-\proofpage{P18}{MoU with Paras Railtech Pvt.\ Ltd.}
-\proofpage{P19}{Internship Coordinator --- Appointment Letters}
-\proofpage{P20}{Anti-Ragging Committee \& Squad --- Notification}
-\proofpage{P21}{Finance Coordinator, TechnoCrates Club}
-\proofpage{P22}{Student Coordinator --- Executive Training Programme}
+\proofpage{P16}{Vice President, Student Body --- Appointment}
+\proofpage{P17}{Class Representative --- Election / Appointment Records}
+\proofpage{P18}{Placement Coordinator --- Appointment}
+\proofpage{P19}{MoU with Paras Railtech Pvt.\ Ltd.}
+\proofpage{P20}{Internship Coordinator --- Appointment Letters}
+\proofpage{P21}{Anti-Ragging Committee \& Squad --- Notification}
+\proofpage{P22}{Finance Coordinator, TechnoCrates Club}
+\proofpage{P23}{Student Coordinator --- Executive Training Programme}
 % ---- Section 4 proofs ----
-\proofpage{P23}{WTSA 2024, New Delhi}
-\proofpage{P24}{India Mobile Congress 2024, New Delhi}
-\proofpage{P25}{International Railway Conference, CII 2025}
-\proofpage{P26}{IREE 2025 --- International Railway Equipment Exhibition}
-\proofpage{P27}{MedGU 2025 --- Athens, Greece}
-\proofpage{P28}{IGC 2025 --- NIT Jalandhar}
-\proofpage{P29}{IC-IMPACTS Canada--India Workshop}
-\proofpage{P30}{DMRC--GSV Delegation 2024}
+\proofpage{P24}{WTSA 2024, New Delhi}
+\proofpage{P25}{India Mobile Congress 2024, New Delhi}
+\proofpage{P26}{International Railway Conference, CII 2025}
+\proofpage{P27}{IREE 2025 --- International Railway Equipment Exhibition}
+\proofpage{P28}{MedGU 2025 --- Athens, Greece}
+\proofpage{P29}{IGC 2025 --- NIT Jalandhar}
+\proofpage{P30}{IC-IMPACTS Canada--India Workshop}
+\proofpage{P31}{DMRC--GSV Delegation 2024}
 % ---- Section 5 proofs ----
-\proofpage{P31}{Design \& Branding --- Representative Montage}
-\proofpage{P32}{Promotional Videos --- Stills \& Links}
-\proofpage{P33}{Sansad TV Documentary on GSV}
-\proofpage{P34}{LinkedIn Outreach --- Analytics}
-\proofpage{P35}{Getzner Werkstoffe GmbH --- Correspondence}
+\proofpage{P32}{Design \& Branding --- Representative Montage}
+\proofpage{P33}{Promotional Videos --- Stills \& Links}
+\proofpage{P34}{Sansad TV Documentary on GSV}
+\proofpage{P35}{LinkedIn Outreach --- Analytics}
+\proofpage{P36}{Getzner Werkstoffe GmbH --- Correspondence}
 % ---- Section 6 proofs ----
-\proofpage{P36}{First Place, ABLAZE --- AGNEE~'23}
-\proofpage{P37}{AGNEE~'25 --- Classical Fashion Show (optional)}
-\proofpage{P38}{Festival Coordinator --- Appreciation Certificates}
-\proofpage{P39}{Harmonium \& Manjira --- Newspaper Feature}
-\proofpage{P40}{EPITOME Technical Podiums --- Certificates}
-\proofpage{P41}{DPIIT / NPC Sustainability Conclave --- Certificates}
+\proofpage{P37}{First Place, ABLAZE --- AGNEE~'23}
+\proofpage{P38}{AGNEE~'25 --- Classical Fashion Show (optional)}
+\proofpage{P39}{AGNEE~'25 --- Filmy Fiesta (The Ultimate Battle of Tunes)}
+\proofpage{P40}{AGNEE~'24 --- The Poetic Palette}
+\proofpage{P41}{Festival Coordinator --- Appreciation Certificates}
+\proofpage{P42}{Harmonium \& Manjira --- Newspaper Feature}
+\proofpage{P43}{EPITOME Technical Podiums --- Certificates}
+\proofpage{P44}{DPIIT / NPC Sustainability Conclave --- Certificates}
 % ---- Section 7 proofs ----
-\proofpage{P42}{Gold Medal --- Kabaddi}
-\proofpage{P43}{Kabaddi Auction --- Proof (optional)}
-\proofpage{P44}{Equestrian --- Certificate / Media Coverage}
-\proofpage{P45}{Golf --- Club Record / Handicap}
-\proofpage{P46}{Swimming --- (attach if available)}
+\proofpage{P45}{Gold Medal --- Kabaddi}
+\proofpage{P46}{Kabaddi Auction --- Proof (optional)}
+\proofpage{P47}{Equestrian --- Certificate / Media Coverage}
+\proofpage{P48}{Golf --- Club Record / Handicap}
+\proofpage{P49}{Swimming --- (attach if available)}
 % ---- Section 8 proofs ----
-\proofpage{P47}{Apna Ghar Ashram --- Certificate of Appreciation}
-\proofpage{P48}{Bal Kalyan --- ActionAid \& UNICEF Felicitation}
+\proofpage{P50}{Apna Ghar Ashram --- Certificate of Appreciation}
+\proofpage{P51}{Bal Kalyan --- ActionAid \& UNICEF Felicitation}
 
 \end{document}
